@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Digital Signature | Digital Shield{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">🛡️ DIGITAL SHIELD</div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-item">
+            ◈ Dashboard
+        </a>
+
+        <a href="{{ url_for('digital_signature') }}" class="nav-item active">
+            ◈ Digital Signature
+        </a>
+
+        <a href="{{ url_for('file_integrity') }}" class="nav-item">
+            ◈ File Integrity
+        </a>
+
+        <a href="{{ url_for('password_analysis') }}" class="nav-item">
+            ◈ Password Analysis
+        </a>
+
+        <a href="{{ url_for('hash_analysis') }}" class="nav-item">
+            ◈ Hash Analysis
+        </a>
+
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('security_monitoring') }}" class="nav-item">
+            ◈ Security Monitoring
+        </a>
+        {% endif %}
+
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('incident_management') }}" class="nav-item">
+            ◈ Incident Management
+        </a>
+        {% endif %}
+
+        <a href="{{ url_for('reports') }}" class="nav-item">
+            ◈ Reports & Analytics
+        </a>
+
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('admin_panel') }}" class="nav-item">
+            ◈ Admin Panel
+        </a>
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" class="nav-item logout">
+            ↪ Logout
+        </a>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Digital Signature</h2>
+                <p>RSA-based document signing and verification.</p>
+            </div>
+        </header>
+
+
+        <section class="welcome-section">
+
+            <h1>Digital Signature Module</h1>
+
+            <p>
+                Generate secure digital signatures and verify document authenticity.
+            </p>
+
+        </section>
+
+
+        <!-- GENERATE DIGITAL SIGNATURE -->
+
+        <section class="overview-card">
+
+            <h2>Generate Digital Signature</h2>
+
+            <p>
+                Upload a document to generate its SHA-256 hash
+                and RSA-PSS digital signature.
+            </p>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                <div class="input-group">
+
+                    <label>Select Document</label>
+
+                    <input type="file"
+                           name="file"
+                           required>
+
+                </div>
+
+                <button class="primary-btn" type="submit">
+                    Generate Digital Signature →
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- GENERATION RESULT -->
+
+        {% if generated %}
+
+        <section class="overview-card">
+
+            <h2>Signature Generated Successfully</h2>
+
+            <p><strong>File Name:</strong> {{ filename }}</p>
+
+            <p><strong>SHA-256 Hash:</strong></p>
+
+            <p style="word-break:break-all;">
+                {{ file_hash }}
+            </p>
+
+            <p><strong>Algorithm:</strong> RSA-PSS with SHA-256</p>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- SIGNATURE HISTORY -->
+
+        <section class="overview-card">
+
+            <h2>Signature History</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>SHA-256 Hash</th>
+                            <th>Algorithm</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in records %}
+
+                        <tr>
+
+                            <td>{{ item.filename }}</td>
+
+                            <td>
+                                <span title="{{ item.file_hash }}">
+                                    {{ item.file_hash[:16] }}...
+                                </span>
+                            </td>
+
+                            <td>{{ item.algorithm }}</td>
+
+                            <td>{{ item.created_at }}</td>
+
+                            <td>
+
+                                <a href="{{ url_for(
+                                    'verify_signature_route',
+                                    file_id=item.file_id
+                                ) }}">
+                                    Verify
+                                </a>
+
+                                <br><br>
+
+                                <a href="{{ url_for(
+                                    'download_public_key',
+                                    file_id=item.file_id
+                                ) }}">
+                                    Download Public Key
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">
+                                No signatures generated yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

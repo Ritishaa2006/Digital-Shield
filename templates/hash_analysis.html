@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Hash Analysis | Digital Shield{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            🛡️ DIGITAL SHIELD
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-item">
+            ◈ Dashboard
+        </a>
+
+        <a href="{{ url_for('digital_signature') }}" class="nav-item">
+            ◈ Digital Signature
+        </a>
+
+        <a href="{{ url_for('file_integrity') }}" class="nav-item">
+            ◈ File Integrity
+        </a>
+
+        <a href="{{ url_for('password_analysis') }}" class="nav-item">
+            ◈ Password Analysis
+        </a>
+
+        <a href="{{ url_for('hash_analysis') }}" class="nav-item active">
+            ◈ Hash Analysis
+        </a>
+
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('security_monitoring') }}" class="nav-item">
+            ◈ Security Monitoring
+        </a>
+        {% endif %}
+
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('incident_management') }}" class="nav-item">
+            ◈ Incident Management
+        </a>
+        {% endif %}
+
+        <a href="{{ url_for('reports') }}" class="nav-item">
+            ◈ Reports & Analytics
+        </a>
+
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('admin_panel') }}" class="nav-item">
+            ◈ Admin Panel
+        </a>
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" class="nav-item logout">
+            ↪ Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h2>Hash Analysis</h2>
+                <p>Generate SHA-256 hashes and verify text integrity.</p>
+            </div>
+
+            <div class="user-info">
+
+                <div class="avatar">👤</div>
+
+                <div>
+                    <strong>{{ session.get('username') }}</strong>
+                    <small>{{ session.get('role')|capitalize }}</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- INTRODUCTION -->
+        <section class="welcome-section">
+
+            <h1>Text Hash Generator</h1>
+
+            <p>
+                Generate a unique SHA-256 hash for your text
+                and use it to check whether the text has been modified.
+            </p>
+
+        </section>
+
+
+        <!-- HASH GENERATOR -->
+        <section class="hash-card">
+
+            <h2>Generate SHA-256 Hash</h2>
+
+            <p class="hash-description">
+                Enter your text below to generate its SHA-256 hash.
+            </p>
+
+            <form method="POST">
+
+                <input type="hidden" name="action" value="generate">
+
+                <label for="text">Enter Text</label>
+
+                <textarea
+                    id="text"
+                    name="text"
+                    rows="5"
+                    placeholder="Type or paste your text here..."
+                    required
+                ></textarea>
+
+                <button type="submit" class="primary-btn">
+                    Generate Hash
+                </button>
+
+            </form>
+
+
+            {% if generated_hash %}
+
+            <div class="hash-result">
+
+                <h3>Generated SHA-256 Hash</h3>
+
+                <textarea
+                    id="generatedHash"
+                    readonly
+                    rows="3"
+                >{{ generated_hash }}</textarea>
+
+                <button
+                    type="button"
+                    class="secondary-btn"
+                    onclick="copyHash()"
+                >
+                    Copy Hash
+                </button>
+
+                <p class="hash-success">
+                    ✓ Hash generated successfully.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- TEXT INTEGRITY VERIFICATION -->
+        <section class="hash-card">
+
+            <h2>Text Integrity Verification</h2>
+
+            <p class="hash-description">
+                Compare original text with modified text
+                to detect changes.
+            </p>
+
+            <form method="POST">
+
+                <input type="hidden" name="action" value="verify">
+
+                <label for="original_text">
+                    Original Text
+                </label>
+
+                <textarea
+                    id="original_text"
+                    name="original_text"
+                    rows="5"
+                    placeholder="Enter original text..."
+                    required
+                ></textarea>
+
+
+                <label for="modified_text">
+                    Modified Text
+                </label>
+
+                <textarea
+                    id="modified_text"
+                    name="modified_text"
+                    rows="5"
+                    placeholder="Enter text to verify..."
+                    required
+                ></textarea>
+
+                <button type="submit" class="primary-btn">
+                    Verify Text Integrity
+                </button>
+
+            </form>
+
+
+            {% if verification_result %}
+
+            <div class="hash-result">
+
+                {% if verification_result.status == "Verified" %}
+
+                <h3 class="hash-verified">
+                    ✓ {{ verification_result.status }}
+                </h3>
+
+                {% else %}
+
+                <h3 class="hash-compromised">
+                    ✕ {{ verification_result.status }}
+                </h3>
+
+                {% endif %}
+
+                <p>
+                    {{ verification_result.message }}
+                </p>
+
+                <h4>Original Text Hash</h4>
+
+                <textarea readonly rows="2">{{ verification_result.original_hash }}</textarea>
+
+                <h4>Modified Text Hash</h4>
+
+                <textarea readonly rows="2">{{ verification_result.modified_hash }}</textarea>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- INFORMATION -->
+        <section class="hash-card">
+
+            <h2>About SHA-256</h2>
+
+            <ul class="hash-info-list">
+
+                <li>SHA-256 is a cryptographic hashing algorithm.</li>
+
+                <li>It generates a 256-bit hash value.</li>
+
+                <li>The output is represented as 64 hexadecimal characters.</li>
+
+                <li>Even a small change in text produces a different hash.</li>
+
+                <li>SHA-256 is a one-way function and cannot directly recover original text.</li>
+
+            </ul>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+function copyHash() {
+
+    const hashField = document.getElementById("generatedHash");
+
+    if (!hashField) {
+        return;
+    }
+
+    navigator.clipboard.writeText(hashField.value)
+        .then(function () {
+            alert("Hash copied successfully!");
+        })
+        .catch(function () {
+            hashField.select();
+            document.execCommand("copy");
+            alert("Hash copied successfully!");
+        });
+
+}
+
+</script>
+
+{% endblock %}

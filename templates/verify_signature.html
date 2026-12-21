@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Signature | Digital Shield{% endblock %}
+
+{% block content %}
+
+<div class="auth-wrapper">
+
+    <div class="auth-card">
+
+        <div class="brand-icon">🛡️</div>
+
+        <h1>DIGITAL <span>SHIELD</span></h1>
+
+        <h2>Verify Digital Signature</h2>
+
+        <p class="description">
+            Upload the document you want to verify.
+        </p>
+
+        <p class="description">
+            Signed File: {{ record.filename }}
+        </p>
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+
+        <!-- VERIFICATION RESULT -->
+
+        {% if verification_result is not none %}
+
+            {% if verification_result %}
+
+                <div style="
+                    margin:20px 0;
+                    padding:18px;
+                    border-radius:10px;
+                    background:#123d32;
+                    border:1px solid #20c997;
+                    color:#20c997;
+                    text-align:center;
+                ">
+
+                    <h3>✓ Signature Verified Successfully!</h3>
+
+                    <p>
+                        The document is authentic and its digital
+                        signature is valid.
+                    </p>
+
+                </div>
+
+            {% else %}
+
+                <div style="
+                    margin:20px 0;
+                    padding:18px;
+                    border-radius:10px;
+                    background:#421e27;
+                    border:1px solid #ff5c70;
+                    color:#ff7b8b;
+                    text-align:center;
+                ">
+
+                    <h3>✗ Signature Verification Failed!</h3>
+
+                    <p>
+                        The document may have been modified
+                        or the signature is invalid.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+
+        <!-- VERIFICATION FORM -->
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <div class="input-group">
+
+                <label>Select Document</label>
+
+                <input type="file"
+                       name="file"
+                       required>
+
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Verify Signature →
+            </button>
+
+        </form>
+
+
+        <p class="auth-footer">
+
+            <a href="{{ url_for('digital_signature') }}">
+                ← Back to Digital Signature
+            </a>
+
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

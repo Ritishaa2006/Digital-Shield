@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+
+{% block title %}Security Monitoring | Digital Shield{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            🛡️ DIGITAL SHIELD
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-item">
+            ◈ Dashboard
+        </a>
+
+        <a href="{{ url_for('digital_signature') }}" class="nav-item">
+            ◈ Digital Signature
+        </a>
+
+        <a href="{{ url_for('file_integrity') }}" class="nav-item">
+            ◈ File Integrity
+        </a>
+
+        <a href="{{ url_for('password_analysis') }}" class="nav-item">
+            ◈ Password Analysis
+        </a>
+
+        <a href="{{ url_for('hash_analysis') }}" class="nav-item">
+            ◈ Hash Analysis
+        </a>
+
+        <a href="{{ url_for('security_monitoring') }}" class="nav-item active">
+            ◈ Security Monitoring
+        </a>
+
+        {% if session.get('role') == 'admin' %}
+<a href="{{ url_for('incident_management') }}" class="nav-item">
+    ◈ Incident Management
+</a>
+{% endif %}
+
+        <a href="{{ url_for('reports') }}" class="nav-item">
+    ◈ Reports & Analytics
+</a>
+
+        {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin_panel') }}" class="nav-item">
+                ◈ Admin Panel
+            </a>
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" class="nav-item logout">
+            ↪ Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div>
+                <h2>Security Monitoring</h2>
+                <p>Monitor and review recorded security events.</p>
+            </div>
+
+            <div class="user-info">
+
+                <div class="avatar">👤</div>
+
+                <div>
+                    <strong>{{ session.get('username') }}</strong>
+                    <small>{{ session.get('role')|capitalize }}</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE INTRODUCTION -->
+
+        <section class="welcome-section">
+
+            <h1>Security Event Monitoring</h1>
+
+            <p>
+                Track authentication activities, identify suspicious
+                login attempts and monitor potential security threats.
+            </p>
+
+        </section>
+
+
+        <!-- SECURITY STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <span>Total Events</span>
+                <h2>{{ total_events }}</h2>
+                <p>Recorded security events</p>
+            </div>
+
+            <div class="stat-card">
+                <span>High Severity</span>
+                <h2>{{ high_events }}</h2>
+                <p>High priority events</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Medium Severity</span>
+                <h2>{{ medium_events }}</h2>
+                <p>Medium priority events</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Low Severity</span>
+                <h2>{{ low_events }}</h2>
+                <p>Low priority events</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Open Events</span>
+                <h2>{{ open_events }}</h2>
+                <p>Events awaiting investigation</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Suspicious IPs</span>
+                <h2>{{ suspicious_ips }}</h2>
+                <p>IPs associated with suspicious activity</p>
+            </div>
+
+        </section>
+
+
+        <!-- SECURITY ALERT -->
+
+        {% if high_events > 0 %}
+
+        <section class="security-alert-box">
+
+            <div>
+                <h3>⚠ High Severity Security Alert</h3>
+
+                <p>
+                    {{ high_events }} high-priority security event(s)
+                    require administrator attention.
+                </p>
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- EVENT SEARCH AND FILTERS -->
+
+        <section class="overview-card">
+
+            <h2>Search & Filter Events</h2>
+
+            <p class="filter-description">
+                Search security records using event details,
+                severity, status or date.
+            </p>
+
+            <form method="GET"
+                  action="{{ url_for('security_monitoring') }}"
+                  class="security-filter-form">
+
+                <div class="filter-group">
+
+                    <label>Search Events</label>
+
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search username, IP or description..."
+                        value="{{ search }}"
+                    >
+
+                </div>
+
+
+                <div class="filter-group">
+
+                    <label>Severity</label>
+
+                    <select name="severity">
+
+                        <option value="">All Severities</option>
+
+                        <option value="High"
+                            {% if selected_severity == 'High' %}selected{% endif %}>
+                            High
+                        </option>
+
+                        <option value="Medium"
+                            {% if selected_severity == 'Medium' %}selected{% endif %}>
+                            Medium
+                        </option>
+
+                        <option value="Low"
+                            {% if selected_severity == 'Low' %}selected{% endif %}>
+                            Low
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="filter-group">
+
+                    <label>Event Status</label>
+
+                    <select name="status">
+
+                        <option value="">All Statuses</option>
+
+                        <option value="Open"
+                            {% if selected_status == 'Open' %}selected{% endif %}>
+                            Open
+                        </option>
+
+                        <option value="Investigating"
+                            {% if selected_status == 'Investigating' %}selected{% endif %}>
+                            Investigating
+                        </option>
+
+                        <option value="Resolved"
+                            {% if selected_status == 'Resolved' %}selected{% endif %}>
+                            Resolved
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="filter-group">
+
+                    <label>Event Type</label>
+
+                    <select name="event_type">
+
+                        <option value="">All Event Types</option>
+
+                        {% for item in event_types %}
+
+                        <option
+                            value="{{ item['event_type'] }}"
+                            {% if selected_event_type == item['event_type'] %}selected{% endif %}
+                        >
+                            {{ item['event_type'] }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="filter-group">
+
+                    <label>From Date</label>
+
+                    <input
+                        type="date"
+                        name="date_from"
+                        value="{{ date_from }}"
+                    >
+
+                </div>
+
+
+                <div class="filter-group">
+
+                    <label>To Date</label>
+
+                    <input
+                        type="date"
+                        name="date_to"
+                        value="{{ date_to }}"
+                    >
+
+                </div>
+
+
+                <div class="filter-actions">
+
+                    <button type="submit" class="primary-btn">
+                        Apply Filters
+                    </button>
+
+                    <a href="{{ url_for('security_monitoring') }}"
+                       class="secondary-btn">
+                        Reset Filters
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- RECORDED SECURITY EVENTS -->
+
+        <section class="overview-card">
+
+            <div class="security-table-heading">
+
+                <div>
+                    <h2>Recorded Security Events</h2>
+
+                    <p>
+                        Showing {{ events|length }} matching event(s).
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="security-table-wrapper">
+
+                <table class="security-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Event Type</th>
+                            <th>Description</th>
+                            <th>Username</th>
+                            <th>Source IP</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Date & Time</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for event in events %}
+
+                        <tr>
+
+                            <td>{{ event['id'] }}</td>
+
+                            <td>
+                                {{ event['event_type'] }}
+                            </td>
+
+                            <td class="event-description">
+                                {{ event['description'] }}
+                            </td>
+
+                            <td>
+                                {{ event['username'] or 'Unknown' }}
+                            </td>
+
+                            <td>
+                                {{ event['source_ip'] or 'N/A' }}
+                            </td>
+
+                            <td>
+
+                                <span class="severity-badge {{ event['severity']|lower }}">
+                                    {{ event['severity'] }}
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <span class="event-status-badge {{ event['status']|lower }}">
+                                    {{ event['status'] }}
+                                </span>
+
+                            </td>
+
+                            <td>
+                                {{ event['created_at'] }}
+                            </td>
+
+                            <td>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('update_security_event', event_id=event['id']) }}"
+                                    class="status-update-form"
+                                >
+
+                                    <select name="status">
+
+                                        <option value="Open"
+                                            {% if event['status'] == 'Open' %}selected{% endif %}>
+                                            Open
+                                        </option>
+
+                                        <option value="Investigating"
+                                            {% if event['status'] == 'Investigating' %}selected{% endif %}>
+                                            Investigating
+                                        </option>
+
+                                        <option value="Resolved"
+                                            {% if event['status'] == 'Resolved' %}selected{% endif %}>
+                                            Resolved
+                                        </option>
+
+                                    </select>
+
+                                    <button type="submit" class="update-status-btn">
+                                        Update
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="9" class="empty-events">
+                                No security events found matching your filters.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- MONITORING INFORMATION -->
+
+        <section class="overview-card">
+
+            <h2>Monitoring Information</h2>
+
+            <p>
+                Digital Shield records successful and failed login
+                attempts, tracks source IP addresses, classifies
+                security events based on severity and allows
+                administrators to manage event status.
+            </p>
+
+            <div class="status-label">
+                ● Security Monitoring Active
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

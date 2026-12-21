@@ -1,0 +1,725 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics | Digital Shield{% endblock %}
+
+{% block content %}
+
+<style>
+.reports-wrap {
+    max-width: 1400px;
+    margin: auto;
+    padding: 28px;
+    color: #e2e8f0;
+}
+
+.reports-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.reports-header h1 {
+    color: #f8fafc;
+    font-size: 28px;
+    margin-bottom: 6px;
+}
+
+.report-muted {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.report-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: end;
+    padding: 20px;
+    background: #ffffff;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+.report-filter label {
+    display: block;
+    color: #334155;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.report-filter input {
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    color: #1e293b;
+    background: #fff;
+}
+
+.report-btn {
+    display: inline-block;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.report-btn:hover {
+    background: #1d4ed8;
+}
+
+.report-section {
+    margin: 30px 0;
+}
+
+.report-section h2 {
+    color: #f8fafc;
+    font-size: 21px;
+    margin-bottom: 16px;
+}
+
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+}
+
+.report-card {
+    background: #ffffff;
+    color: #1e293b;
+    padding: 22px;
+    border-radius: 13px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+
+.report-card span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.report-card strong {
+    font-size: 29px;
+    color: #0f172a;
+}
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.chart-card {
+    background: #ffffff;
+    color: #1e293b;
+    padding: 22px;
+    border-radius: 14px;
+    min-width: 0;
+}
+
+.chart-card h3 {
+    color: #0f172a;
+    margin-bottom: 18px;
+    font-size: 17px;
+}
+
+.chart-container {
+    height: 280px;
+    position: relative;
+    width: 100%;
+}
+
+.report-table-wrap {
+    overflow-x: auto;
+    background: #ffffff;
+    border-radius: 13px;
+    padding: 12px;
+}
+
+.report-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+.report-table th {
+    color: #0891b2;
+    background: #f1f5f9;
+    font-size: 13px;
+    text-transform: uppercase;
+}
+
+.report-table td {
+    color: #334155;
+    font-size: 13px;
+}
+
+.report-table th,
+.report-table td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.report-table tr:last-child td {
+    border-bottom: none;
+}
+
+.severity-high {
+    color: #dc2626 !important;
+    font-weight: 700;
+}
+
+.severity-medium {
+    color: #d97706 !important;
+    font-weight: 700;
+}
+
+.severity-low {
+    color: #059669 !important;
+    font-weight: 700;
+}
+
+@media(max-width: 750px) {
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .reports-wrap {
+        padding: 15px;
+    }
+}
+</style>
+
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">🛡️ DIGITAL SHIELD</div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-item">◈ Dashboard</a>
+        <a href="{{ url_for('digital_signature') }}" class="nav-item">◈ Digital Signature</a>
+        <a href="{{ url_for('file_integrity') }}" class="nav-item">◈ File Integrity</a>
+        <a href="{{ url_for('password_analysis') }}" class="nav-item">◈ Password Analysis</a>
+        <a href="{{ url_for('hash_analysis') }}" class="nav-item">◈ Hash Analysis</a>
+
+        {% if is_admin %}
+        <a href="{{ url_for('security_monitoring') }}" class="nav-item">◈ Security Monitoring</a>
+        <a href="{{ url_for('incident_management') }}" class="nav-item">◈ Incident Management</a>
+        {% endif %}
+
+        <a href="{{ url_for('reports') }}" class="nav-item active">◈ Reports & Analytics</a>
+
+        {% if is_admin %}
+        <a href="{{ url_for('admin_panel') }}" class="nav-item">◈ Admin Panel</a>
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" class="nav-item logout">↪ Logout</a>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <div class="reports-wrap">
+
+            <div class="reports-header">
+
+                <div>
+                    <h1>
+                        {% if is_admin %}
+                        Reports & Analytics
+                        {% else %}
+                        My Reports & Analytics
+                        {% endif %}
+                    </h1>
+
+                    <p class="report-muted">
+                        {% if is_admin %}
+                        Complete security activity and system analytics overview.
+                        {% else %}
+                        Your personal security activity and digital integrity overview.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <a class="report-btn"
+                   href="{{ url_for('export_reports', date_from=date_from, date_to=date_to) }}">
+                    Export Security Events CSV
+                </a>
+
+            </div>
+
+
+            <form class="report-filter" method="GET" action="{{ url_for('reports') }}">
+
+                <div>
+                    <label for="date_from">From Date</label>
+                    <input type="date" id="date_from" name="date_from" value="{{ date_from }}">
+                </div>
+
+                <div>
+                    <label for="date_to">To Date</label>
+                    <input type="date" id="date_to" name="date_to" value="{{ date_to }}">
+                </div>
+
+                <button class="report-btn" type="submit">Apply Filter</button>
+
+                <a class="report-btn"
+                   href="{{ url_for('reports') }}"
+                   style="background:#475569">
+                    Reset
+                </a>
+
+            </form>
+
+
+            <section class="report-section">
+
+                <h2>Security Events</h2>
+
+                <div class="report-grid">
+
+                    <div class="report-card">
+                        <span>Total Events</span>
+                        <strong>{{ event_stats['total'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>High Severity</span>
+                        <strong>{{ event_stats['high'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Medium Severity</span>
+                        <strong>{{ event_stats['medium'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Low Severity</span>
+                        <strong>{{ event_stats['low'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Open</span>
+                        <strong>{{ event_stats['open_count'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Investigating</span>
+                        <strong>{{ event_stats['investigating'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Resolved</span>
+                        <strong>{{ event_stats['resolved'] or 0 }}</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            {% if is_admin %}
+
+            <section class="report-section">
+
+                <h2>Incident Management</h2>
+
+                <div class="report-grid">
+
+                    <div class="report-card">
+                        <span>Total Incidents</span>
+                        <strong>{{ incident_stats['total'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Open Incidents</span>
+                        <strong>{{ incident_stats['open_count'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Investigating</span>
+                        <strong>{{ incident_stats['investigating'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Resolved</span>
+                        <strong>{{ incident_stats['resolved'] or 0 }}</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            {% endif %}
+
+
+            <section class="report-section">
+
+                <h2>Digital Integrity & Analysis</h2>
+
+                <div class="report-grid">
+
+                    <div class="report-card">
+                        <span>Total Signature Checks</span>
+                        <strong>{{ verification_stats['total'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Verified</span>
+                        <strong>{{ verification_stats['verified'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Failed Verification</span>
+                        <strong>{{ verification_stats['failed'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Stored File Records</span>
+                        <strong>{{ file_count or 0 }}</strong>
+                    </div>
+
+                    {% if is_admin %}
+
+                    <div class="report-card">
+                        <span>Mitigation Actions</span>
+                        <strong>{{ mitigation_count or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Total Recovery Actions</span>
+                        <strong>{{ recovery_stats['total'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Recovery Pending</span>
+                        <strong>{{ recovery_stats['pending'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Recovery In Progress</span>
+                        <strong>{{ recovery_stats['in_progress'] or 0 }}</strong>
+                    </div>
+
+                    <div class="report-card">
+                        <span>Recovery Completed</span>
+                        <strong>{{ recovery_stats['completed'] or 0 }}</strong>
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+
+            <section class="report-section">
+
+                <h2>Visual Analytics</h2>
+
+                <p class="report-muted">
+                    Graphical representation of security and system analysis data.
+                </p>
+
+                <div class="chart-grid">
+
+                    <div class="chart-card">
+                        <h3>Security Severity Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="severityChart"></canvas>
+                        </div>
+                    </div>
+
+                    {% if is_admin %}
+                    <div class="chart-card">
+                        <h3>Incident Status Overview</h3>
+                        <div class="chart-container">
+                            <canvas id="incidentChart"></canvas>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="chart-card">
+                        <h3>Password Strength Analysis</h3>
+                        <div class="chart-container">
+                            <canvas id="passwordChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Digital Signature Verification</h3>
+                        <div class="chart-container">
+                            <canvas id="verificationChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <section class="report-section">
+
+                <h2>Password Strength Analysis Records</h2>
+
+                {% if password_stats %}
+
+                <div class="report-table-wrap">
+
+                    <table class="report-table">
+
+                        <thead>
+                            <tr>
+                                <th>Strength Category</th>
+                                <th>Number of Analyses</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in password_stats %}
+                            <tr>
+                                <td>{{ item['strength'] }}</td>
+                                <td>{{ item['total'] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <p class="report-muted">No password analysis records found for this date range.</p>
+
+                {% endif %}
+
+            </section>
+
+
+            <section class="report-section">
+
+                <h2>Recent Security Events</h2>
+
+                {% if recent_events %}
+
+                <div class="report-table-wrap">
+
+                    <table class="report-table">
+
+                        <thead>
+                            <tr>
+                                <th>Event ID</th>
+                                <th>Event Type</th>
+                                <th>Source IP</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for event in recent_events %}
+
+                            <tr>
+                                <td>{{ event['id'] }}</td>
+                                <td>{{ event['event_type'] }}</td>
+                                <td>{{ event['source_ip'] or '—' }}</td>
+
+                                <td>
+                                    {% if event['severity'] == 'High' %}
+                                    <span class="severity-high">High</span>
+                                    {% elif event['severity'] == 'Medium' %}
+                                    <span class="severity-medium">Medium</span>
+                                    {% else %}
+                                    <span class="severity-low">Low</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ event['status'] }}</td>
+                                <td>{{ event['created_at'] }}</td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <p class="report-muted">No security events found for this date range.</p>
+
+                {% endif %}
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<div id="chart-data"
+     data-chart='{{ chart_data | tojson }}'
+     hidden>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chartElement = document.getElementById("chart-data");
+
+    if (!chartElement || typeof Chart === "undefined") {
+        return;
+    }
+
+    const chartData = JSON.parse(chartElement.dataset.chart);
+
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                position: "bottom",
+                labels: {
+                    color: "#334155",
+                    padding: 18,
+                    font: {
+                        size: 13
+                    }
+                }
+            }
+        }
+    };
+
+
+    // SECURITY SEVERITY
+
+    const severityElement = document.getElementById("severityChart");
+
+    if (severityElement) {
+        new Chart(severityElement, {
+            type: "doughnut",
+            data: {
+                labels: ["High", "Medium", "Low"],
+                datasets: [{
+                    data: chartData.severity,
+                    backgroundColor: ["#ef4444", "#f59e0b", "#22c55e"],
+                    borderWidth: 0
+                }]
+            },
+            options: commonOptions
+        });
+    }
+
+
+    // INCIDENT STATUS
+
+    const incidentElement = document.getElementById("incidentChart");
+
+    if (incidentElement) {
+        new Chart(incidentElement, {
+            type: "bar",
+            data: {
+                labels: ["Open", "Investigating", "Resolved"],
+                datasets: [{
+                    label: "Number of Incidents",
+                    data: chartData.incidents,
+                    backgroundColor: ["#ef4444", "#f59e0b", "#22c55e"],
+                    borderRadius: 7
+                }]
+            },
+            options: {
+                ...commonOptions,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0,
+                            color: "#334155"
+                        },
+                        grid: {
+                            color: "#e2e8f0"
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: "#334155"
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    // PASSWORD STRENGTH
+
+    const passwordElement = document.getElementById("passwordChart");
+
+    if (passwordElement) {
+        new Chart(passwordElement, {
+            type: "pie",
+            data: {
+                labels: ["Weak", "Medium", "Strong"],
+                datasets: [{
+                    data: chartData.passwords,
+                    backgroundColor: ["#ef4444", "#f59e0b", "#22c55e"],
+                    borderWidth: 0
+                }]
+            },
+            options: commonOptions
+        });
+    }
+
+
+    // DIGITAL SIGNATURE VERIFICATION
+
+    const verificationElement = document.getElementById("verificationChart");
+
+    if (verificationElement) {
+        new Chart(verificationElement, {
+            type: "doughnut",
+            data: {
+                labels: ["Verified", "Failed"],
+                datasets: [{
+                    data: chartData.verification,
+                    backgroundColor: ["#22c55e", "#ef4444"],
+                    borderWidth: 0
+                }]
+            },
+            options: commonOptions
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

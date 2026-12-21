@@ -1,0 +1,452 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel | Digital Shield{% endblock %}
+
+{% block content %}
+
+<style>
+.admin-page {
+    max-width: 1450px;
+    margin: auto;
+    padding: 28px;
+    color: #e2e8f0;
+}
+
+.admin-header {
+    margin-bottom: 30px;
+}
+
+.admin-header h1 {
+    color: #22d3ee;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.admin-header h2 {
+    color: #f8fafc;
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.admin-header p {
+    color: #94a3b8;
+    margin-bottom: 15px;
+}
+
+.admin-header a {
+    color: #22d3ee;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.section-title {
+    color: #f8fafc;
+    font-size: 22px;
+    margin: 30px 0 18px;
+}
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.admin-stat-card {
+    padding: 24px;
+    border-radius: 13px;
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+
+.admin-stat-card h3 {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.stat-number {
+    color: #0f172a;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 13px;
+    margin-bottom: 30px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.admin-table th {
+    color: #0891b2;
+    background: #f1f5f9;
+    font-size: 13px;
+    text-transform: uppercase;
+}
+
+.admin-table td {
+    color: #334155;
+    font-size: 13px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-table tr:last-child td {
+    border-bottom: none;
+}
+
+.role-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.role-admin {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.role-user {
+    background: #d1fae5;
+    color: #047857;
+}
+
+.role-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.role-form select {
+    padding: 9px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+}
+
+.admin-btn {
+    padding: 9px 13px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.update-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.delete-btn {
+    background: #dc2626;
+    color: white;
+}
+
+.disabled-btn {
+    background: #94a3b8;
+    color: white;
+    cursor: not-allowed;
+}
+
+.event-high {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.event-medium {
+    color: #d97706;
+    font-weight: 700;
+}
+
+.event-low {
+    color: #059669;
+    font-weight: 700;
+}
+
+.status-badge {
+    color: #334155;
+    font-weight: 600;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 25px;
+    color: #64748b !important;
+}
+
+@media(max-width: 600px) {
+    .admin-page {
+        padding: 15px;
+    }
+
+    .admin-header h1 {
+        font-size: 24px;
+    }
+}
+</style>
+
+
+<div class="admin-page">
+
+    <div class="admin-header">
+
+        <h1>🛡️ Digital Shield</h1>
+
+        <h2>Administrator Panel</h2>
+
+        <p>
+            Manage registered users, account permissions
+            and monitor system activity.
+        </p>
+
+        <a href="{{ url_for('dashboard') }}">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+
+    <h2 class="section-title">System Overview</h2>
+
+    <div class="admin-stats">
+
+        <div class="admin-stat-card">
+            <h3>Total Registered Users</h3>
+            <div class="stat-number">{{ total_users }}</div>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Administrators</h3>
+            <div class="stat-number">{{ total_admins }}</div>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Normal Users</h3>
+            <div class="stat-number">{{ total_normal_users }}</div>
+        </div>
+
+    </div>
+
+
+    <h2 class="section-title">User Management</h2>
+
+    <div class="table-container">
+
+        <table class="admin-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Created At</th>
+                    <th>Manage Role</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for user in users %}
+
+                <tr>
+
+                    <td>{{ user.id }}</td>
+
+                    <td>
+                        {{ user.username }}
+
+                        {% if user.id == session.get('user_id') %}
+                        <strong>(You)</strong>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ user.email }}</td>
+
+                    <td>
+                        {% if user.role == 'admin' %}
+                        <span class="role-badge role-admin">Admin</span>
+                        {% else %}
+                        <span class="role-badge role-user">Normal User</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ user.created_at }}</td>
+
+                    <td>
+
+                        {% if user.id == session.get('user_id') %}
+
+                        <button class="admin-btn disabled-btn" disabled>
+                            Own Account
+                        </button>
+
+                        {% else %}
+
+                        <form method="POST"
+                              action="{{ url_for('update_user_role', user_id=user.id) }}"
+                              class="role-form">
+
+                            <select name="role" required>
+
+                                <option value="user"
+                                    {% if user.role == 'user' %}selected{% endif %}>
+                                    Normal User
+                                </option>
+
+                                <option value="admin"
+                                    {% if user.role == 'admin' %}selected{% endif %}>
+                                    Admin
+                                </option>
+
+                            </select>
+
+                            <button type="submit" class="admin-btn update-btn">
+                                Update
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if user.id == session.get('user_id') %}
+
+                        <button class="admin-btn disabled-btn" disabled>
+                            Protected
+                        </button>
+
+                        {% else %}
+
+                        <form method="POST"
+                              action="{{ url_for('delete_user', user_id=user.id) }}"
+                              onsubmit="return confirm('Are you sure you want to delete this user and their associated records? This action cannot be undone.');">
+
+                            <button type="submit" class="admin-btn delete-btn">
+                                Delete
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        No registered users found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <h2 class="section-title">Recent Security Events</h2>
+
+    <div class="table-container">
+
+        <table class="admin-table">
+
+            <thead>
+                <tr>
+                    <th>Event ID</th>
+                    <th>Username</th>
+                    <th>Event Type</th>
+                    <th>Source IP</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for event in recent_events %}
+
+                <tr>
+
+                    <td>{{ event.id }}</td>
+
+                    <td>{{ event.username or 'Unknown' }}</td>
+
+                    <td>{{ event.event_type }}</td>
+
+                    <td>{{ event.source_ip or 'N/A' }}</td>
+
+                    <td>
+
+                        {% if event.severity == 'High' %}
+                        <span class="event-high">High</span>
+
+                        {% elif event.severity == 'Medium' %}
+                        <span class="event-medium">Medium</span>
+
+                        {% else %}
+                        <span class="event-low">Low</span>
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        <span class="status-badge">{{ event.status }}</span>
+                    </td>
+
+                    <td>{{ event.created_at }}</td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        No security events recorded yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

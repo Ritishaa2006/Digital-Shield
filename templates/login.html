@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Digital Shield{% endblock %}
+
+{% block content %}
+
+<div class="auth-wrapper">
+
+    <div class="auth-card">
+
+        <div class="brand-icon">🛡️</div>
+
+        <h1>DIGITAL <span>SHIELD</span></h1>
+
+        <p class="subtitle">
+            Network Security & Digital Integrity System
+        </p>
+
+        <h2>Welcome Back</h2>
+
+        <p class="description">
+            Login to access your security dashboard.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('login') }}"
+              autocomplete="off">
+
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text"
+                       name="username"
+                       placeholder="Enter username"
+                       autocomplete="off"
+                       required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+
+                <div class="password-field">
+                    <input type="password"
+                           name="password"
+                           id="loginPassword"
+                           placeholder="Enter password"
+                           autocomplete="new-password"
+                           required>
+
+                    <button type="button"
+                            class="toggle-password"
+                            data-target="loginPassword">
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Sign In →
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Create Account</a>
+        </p>
+
+        <div class="security-note">
+            🔒 Your security is our priority.
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

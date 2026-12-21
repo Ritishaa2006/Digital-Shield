@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+
+{% block title %}File Integrity | Digital Shield{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">🛡️ DIGITAL SHIELD</div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-item">
+            ◈ Dashboard
+        </a>
+
+        <a href="{{ url_for('digital_signature') }}" class="nav-item">
+            ◈ Digital Signature
+        </a>
+
+        <a href="{{ url_for('file_integrity') }}" class="nav-item active">
+            ◈ File Integrity
+        </a>
+
+        <a href="{{ url_for('password_analysis') }}" class="nav-item">
+            ◈ Password Analysis
+        </a>
+
+        <a href="{{ url_for('hash_analysis') }}" class="nav-item">
+            ◈ Hash Analysis
+        </a>
+
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('security_monitoring') }}" class="nav-item">
+            ◈ Security Monitoring
+        </a>
+
+        <a href="{{ url_for('incident_management') }}" class="nav-item">
+            ◈ Incident Management
+        </a>
+        {% endif %}
+
+        <a href="{{ url_for('reports') }}" class="nav-item">
+            ◈ Reports & Analytics
+        </a>
+
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('admin_panel') }}" class="nav-item">
+            ◈ Admin Panel
+        </a>
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" class="nav-item logout">
+            ↪ Logout
+        </a>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>File Integrity</h2>
+                <p>Monitor document authenticity using SHA-256 hashing.</p>
+            </div>
+        </header>
+
+
+        <section class="welcome-section">
+
+            <h1>File Integrity Module</h1>
+
+            <p>
+                Detect unauthorized modifications and verify the integrity
+                of your documents using SHA-256 hash comparison.
+            </p>
+
+        </section>
+
+
+        <!-- SAVE ORIGINAL FILE -->
+
+        <section class="overview-card">
+
+            <h2>📁 Save Original File</h2>
+
+            <p>
+                Upload your original document to generate and securely
+                store its SHA-256 hash for future integrity verification.
+            </p>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                <input type="hidden" name="action" value="save">
+
+                <div class="input-group">
+
+                    <label>Select Original Document</label>
+
+                    <input type="file" name="file" required>
+
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    Save Original Hash →
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- VERIFY FILE -->
+
+        <section class="overview-card">
+
+            <h2>🔍 Verify File Integrity</h2>
+
+            <p>
+                Select a previously saved document and upload the file
+                again to check whether its contents have been modified.
+            </p>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                <input type="hidden" name="action" value="verify">
+
+                <div class="input-group">
+
+                    <label>Select Saved Original File</label>
+
+                    <select name="file_id" required>
+
+                        <option value="">-- Select a File --</option>
+
+                        {% for item in records %}
+
+                        <option value="{{ item.id }}">
+                            {{ item.filename }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="input-group">
+
+                    <label>Upload File for Verification</label>
+
+                    <input type="file" name="file" required>
+
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    Verify Integrity →
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- RESULT -->
+
+        {% if result %}
+
+        <section class="overview-card">
+
+            <h2>Verification Result</h2>
+
+            {% if result.status == "Saved" %}
+
+            <div style="
+                padding:20px;
+                background:#123d32;
+                border-left:5px solid #20c997;
+                border-radius:8px;
+                margin-top:15px;
+                color:#20c997;
+            ">
+
+                <h3>✓ ORIGINAL FILE HASH SAVED</h3>
+
+                <p>{{ result.message }}</p>
+
+            </div>
+
+            {% elif result.status == "Verified" %}
+
+            <div style="
+                padding:20px;
+                background:#123d32;
+                border-left:5px solid #20c997;
+                border-radius:8px;
+                margin-top:15px;
+                color:#20c997;
+            ">
+
+                <h3>✓ FILE INTEGRITY VERIFIED</h3>
+
+                <p>{{ result.message }}</p>
+
+            </div>
+
+            {% elif result.status == "Compromised" %}
+
+            <div style="
+                padding:20px;
+                background:#421e27;
+                border-left:5px solid #ff5c70;
+                border-radius:8px;
+                margin-top:15px;
+                color:#ff7b8b;
+            ">
+
+                <h3>✕ FILE INTEGRITY COMPROMISED</h3>
+
+                <p>{{ result.message }}</p>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if result.original_hash %}
+
+            <div style="margin-top:20px;">
+
+                <h4>Original SHA-256 Hash</h4>
+
+                <p style="word-break:break-all;">
+                    {{ result.original_hash }}
+                </p>
+
+                <h4>Uploaded File SHA-256 Hash</h4>
+
+                <p style="word-break:break-all;">
+                    {{ result.new_hash }}
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- FILE HISTORY -->
+
+        <section class="overview-card">
+
+            <h2>📋 Saved File Records</h2>
+
+            <p>
+                Previously uploaded original files and their SHA-256 hashes.
+            </p>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>SHA-256 Hash</th>
+                            <th>Saved Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in records %}
+
+                        <tr>
+
+                            <td>{{ item.filename }}</td>
+
+                            <td>
+                                <span title="{{ item.file_hash }}">
+                                    {{ item.file_hash[:16] }}...
+                                </span>
+                            </td>
+
+                            <td>{{ item.created_at }}</td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="3">
+                                No original files saved yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- SECURITY INFORMATION -->
+
+        <section class="overview-card">
+
+            <h2>🛡️ Security Information</h2>
+
+            <p>
+                This module uses the SHA-256 cryptographic hash algorithm
+                to detect changes in uploaded documents.
+            </p>
+
+            <p>
+                Even a small modification in the file produces a different
+                hash value, indicating a possible integrity violation.
+            </p>
+
+            <p><strong>Algorithm:</strong> SHA-256</p>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

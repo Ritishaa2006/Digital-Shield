@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Digital Shield{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            🛡️ DIGITAL SHIELD
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-item active">
+            ◈ Dashboard
+        </a>
+
+        <a href="{{ url_for('digital_signature') }}" class="nav-item">
+            ◈ Digital Signature
+        </a>
+
+        <a href="{{ url_for('file_integrity') }}" class="nav-item">
+            ◈ File Integrity
+        </a>
+
+        <a href="{{ url_for('password_analysis') }}" class="nav-item">
+            ◈ Password Analysis
+        </a>
+
+        <a href="{{ url_for('hash_analysis') }}" class="nav-item">
+            ◈ Hash Analysis
+        </a>
+
+        {% if session.get('role') == 'admin' %}
+
+            <a href="{{ url_for('security_monitoring') }}" class="nav-item">
+                ◈ Security Monitoring
+            </a>
+
+            <a href="{{ url_for('incident_management') }}" class="nav-item">
+                ◈ Incident Management
+            </a>
+
+            <a href="{{ url_for('reports') }}" class="nav-item">
+                ◈ Reports & Analytics
+            </a>
+
+            <a href="{{ url_for('admin_panel') }}" class="nav-item">
+                ◈ Admin Panel
+            </a>
+
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" class="nav-item logout">
+            ↪ Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h2>Security Dashboard</h2>
+                <p>Monitor and manage your security environment.</p>
+            </div>
+
+            <div class="user-info">
+
+                <div class="avatar">👤</div>
+
+                <div>
+                    <strong>{{ session.get('username') }}</strong>
+                    <small>{{ session.get('role')|capitalize }}</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME -->
+        <section class="welcome-section">
+
+            <h1>Welcome, {{ session.get('username') }}!</h1>
+
+            <p>
+                Your centralized security management workspace.
+            </p>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <span>Security Events</span>
+
+                <h2>{{ total_events }}</h2>
+
+                <p>Total recorded events</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>Registered Users</span>
+
+                <h2>{{ total_users }}</h2>
+
+                <p>System accounts</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>Processed Files</span>
+
+                <h2>{{ total_files }}</h2>
+
+                <p>Stored file records</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- SECURITY OVERVIEW -->
+        <section class="overview-card">
+
+            <h2>Security Overview</h2>
+
+            <p>
+                Digital Shield integrates network security monitoring,
+                digital signatures, file integrity verification and
+                defensive security analysis.
+            </p>
+
+            <div class="status-label">
+                ● Application Online
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

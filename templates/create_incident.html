@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Create Incident | Digital Shield{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">🛡️ DIGITAL SHIELD</div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-item">◈ Dashboard</a>
+        <a href="{{ url_for('digital_signature') }}" class="nav-item">◈ Digital Signature</a>
+        <a href="{{ url_for('file_integrity') }}" class="nav-item">◈ File Integrity</a>
+        <a href="{{ url_for('password_analysis') }}" class="nav-item">◈ Password Analysis</a>
+        <a href="{{ url_for('hash_analysis') }}" class="nav-item">◈ Hash Analysis</a>
+        <a href="{{ url_for('security_monitoring') }}" class="nav-item">◈ Security Monitoring</a>
+
+        <a href="{{ url_for('incident_management') }}" class="nav-item active">
+            ◈ Incident Management
+        </a>
+
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('admin_panel') }}" class="nav-item">
+            ◈ Admin Panel
+        </a>
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" class="nav-item logout">↪ Logout</a>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h2>Create New Incident</h2>
+                <p>Report and register a security incident.</p>
+            </div>
+
+            <div class="user-info">
+                <div class="avatar">👤</div>
+                <div>
+                    <strong>{{ session.get('username') }}</strong>
+                    <small>{{ session.get('role')|capitalize }}</small>
+                </div>
+            </div>
+
+        </header>
+
+
+        <section class="welcome-section">
+
+            <h1>Report Security Incident</h1>
+
+            <p>
+                Provide the necessary details to register
+                a new security incident in Digital Shield.
+            </p>
+
+        </section>
+
+
+        <section class="overview-card incident-form-card">
+
+            <div class="incident-form-heading">
+                <h2>Incident Information</h2>
+                <p>Fields marked with * are mandatory.</p>
+            </div>
+
+
+            <form method="POST"
+                  action="{{ url_for('create_incident') }}"
+                  class="incident-form">
+
+                <div class="incident-form-group">
+
+                    <label for="incident_type">Incident Type *</label>
+
+                    <select
+                        id="incident_type"
+                        name="incident_type"
+                        required
+                    >
+
+                        <option value="">Select Incident Type</option>
+
+                        <option value="DoS Attack">DoS Attack</option>
+                        <option value="Phishing Attack">Phishing Attack</option>
+                        <option value="Unauthorized Access">Unauthorized Access</option>
+                        <option value="Malware Activity">Malware Activity</option>
+                        <option value="Suspicious Login">Suspicious Login</option>
+                        <option value="Data Breach">Data Breach</option>
+                        <option value="Network Intrusion">Network Intrusion</option>
+                        <option value="Other">Other</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="incident-form-group">
+
+                    <label for="severity">Severity Level *</label>
+
+                    <select
+                        id="severity"
+                        name="severity"
+                        required
+                    >
+
+                        <option value="">Select Severity</option>
+
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="incident-form-group full-width">
+
+                    <label for="source_ip">Source IP Address</label>
+
+                    <input
+                        type="text"
+                        id="source_ip"
+                        name="source_ip"
+                        placeholder="Example: 192.168.1.10"
+                    >
+
+                    <small>
+                        Enter the IP address associated with the incident,
+                        if available.
+                    </small>
+
+                </div>
+
+
+                <div class="incident-form-group full-width">
+
+                    <label for="description">Incident Description *</label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="6"
+                        placeholder="Describe what happened, when it happened and its possible impact..."
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <div class="incident-form-actions">
+
+                    <button type="submit" class="primary-btn">
+                        + Create Incident
+                    </button>
+
+                    <a href="{{ url_for('incident_management') }}"
+                       class="secondary-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <section class="overview-card">
+
+            <h2>Before Reporting</h2>
+
+            <ul class="incident-guidelines">
+
+                <li>Provide an accurate incident description.</li>
+
+                <li>Select severity according to the potential impact.</li>
+
+                <li>Enter the source IP address if it is known.</li>
+
+                <li>Do not include passwords or confidential credentials.</li>
+
+            </ul>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

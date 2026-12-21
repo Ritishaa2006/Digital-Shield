@@ -1,0 +1,55 @@
+<aside class="sidebar">
+
+    <div class="sidebar-brand">
+        🛡️ DIGITAL SHIELD
+    </div>
+
+    <p class="menu-heading">MAIN MENU</p>
+
+    <a href="{{ url_for('dashboard') }}"
+       class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        ◈ Dashboard
+    </a>
+
+    <a href="{{ url_for('digital_signature') }}" class="nav-item">
+        ◈ Digital Signature
+    </a>
+
+    <a href="{{ url_for('file_integrity') }}" class="nav-item">
+        ◈ File Integrity
+    </a>
+
+    <a href="{{ url_for('password_analysis') }}" class="nav-item">
+        ◈ Password Analysis
+    </a>
+
+    <a href="{{ url_for('hash_analysis') }}" class="nav-item">
+        ◈ Hash Analysis
+    </a>
+
+    {% if session.get('role') == 'admin' %}
+
+        <a href="{{ url_for('security_monitoring') }}" class="nav-item">
+            ◈ Security Monitoring
+        </a>
+
+        <a href="{{ url_for('incident_management') }}" class="nav-item">
+            ◈ Incident Management
+        </a>
+
+        <a href="{{ url_for('reports') }}"
+           class="nav-item {% if request.endpoint == 'reports' %}active{% endif %}">
+            ◈ Reports & Analytics
+        </a>
+
+        <a href="{{ url_for('admin_panel') }}" class="nav-item">
+            ◈ Admin Panel
+        </a>
+
+    {% endif %}
+
+    <a href="{{ url_for('logout') }}" class="nav-item logout">
+        ↪ Logout
+    </a>
+
+</aside>

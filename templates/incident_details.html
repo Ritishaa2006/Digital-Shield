@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+
+{% block title %}Incident Details | Digital Shield{% endblock %}
+
+{% block content %}
+
+<style>
+    .incident-page {
+        padding: 25px;
+        color: #eef3ff;
+    }
+
+    .incident-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 22px;
+        margin-bottom: 30px;
+        border-bottom: 1px solid #263b55;
+    }
+
+    .incident-header h2 {
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+
+    .incident-header p,
+    .incident-description {
+        color: #94a8c0;
+    }
+
+    .incident-card {
+        background: #121f33;
+        border: 1px solid #263d59;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .incident-card h3 {
+        font-size: 22px;
+        margin-bottom: 20px;
+        color: #eef3ff;
+    }
+
+    .incident-card h4 {
+        font-size: 18px;
+        margin: 25px 0 15px;
+    }
+
+    .incident-info p {
+        margin-bottom: 13px;
+        color: #cbd6e5;
+    }
+
+    .incident-info strong {
+        color: #19c9df;
+    }
+
+    .incident-page label {
+        display: block;
+        margin: 15px 0 9px;
+        font-weight: 600;
+        color: #e8efff;
+    }
+
+    .incident-page input,
+    .incident-page textarea,
+    .incident-page select {
+        width: 100%;
+        padding: 13px 15px;
+        border-radius: 9px;
+        border: 1px solid #29415e;
+        background: #091426;
+        color: #eef3ff;
+        font-size: 15px;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .incident-page input:focus,
+    .incident-page textarea:focus,
+    .incident-page select:focus {
+        border-color: #258cff;
+    }
+
+    .incident-page textarea {
+        resize: vertical;
+    }
+
+    .incident-btn {
+        display: inline-block;
+        margin-top: 16px;
+        padding: 12px 22px;
+        border: none;
+        border-radius: 9px;
+        background: linear-gradient(90deg, #2787ff, #13b9d4);
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .incident-btn:hover {
+        opacity: 0.9;
+    }
+
+    .incident-divider {
+        border: none;
+        border-top: 1px solid #29415e;
+        margin: 25px 0;
+    }
+
+    .action-item {
+        background: #0b192c;
+        border: 1px solid #29415e;
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 15px;
+    }
+
+    .action-item p {
+        color: #cbd6e5;
+        margin-bottom: 10px;
+    }
+
+    .action-item strong {
+        color: #19c9df;
+    }
+
+    .action-item small {
+        color: #94a8c0;
+    }
+
+    .back-btn {
+        display: inline-block;
+        padding: 12px 20px;
+        margin-bottom: 25px;
+        border: 1px solid #278cff;
+        border-radius: 9px;
+        color: #19c9df;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .back-btn:hover {
+        background: #173454;
+        color: white;
+    }
+</style>
+
+
+<div class="incident-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="incident-header">
+
+        <div>
+            <h2>Incident Details</h2>
+            <p>View incident information, manage mitigation and recovery actions.</p>
+        </div>
+
+        <div>
+            <strong>{{ session.get('username') }}</strong>
+            <p>{{ session.get('role')|capitalize }}</p>
+        </div>
+
+    </div>
+
+
+    <!-- INCIDENT INFORMATION -->
+
+    <div class="incident-card">
+
+        <h3>Incident Information</h3>
+
+        <div class="incident-info">
+
+            <p><strong>Incident ID:</strong> #{{ incident.id }}</p>
+
+            <p><strong>Incident Type:</strong> {{ incident.event_type }}</p>
+
+            <p><strong>Description:</strong> {{ incident.description }}</p>
+
+            <p><strong>Source IP:</strong> {{ incident.source_ip or 'Not Available' }}</p>
+
+            <p><strong>Severity:</strong> {{ incident.severity }}</p>
+
+            <p><strong>Created At:</strong> {{ incident.created_at }}</p>
+
+        </div>
+
+        <hr class="incident-divider">
+
+        <form method="POST"
+              action="{{ url_for('update_incident', incident_id=incident.id) }}">
+
+            <label for="status">Update Incident Status</label>
+
+            <select name="status" id="status" required>
+
+                <option value="Open"
+                    {% if incident.status == 'Open' %}selected{% endif %}>
+                    Open
+                </option>
+
+                <option value="Investigating"
+                    {% if incident.status == 'Investigating' %}selected{% endif %}>
+                    Investigating
+                </option>
+
+                <option value="Resolved"
+                    {% if incident.status == 'Resolved' %}selected{% endif %}>
+                    Resolved
+                </option>
+
+            </select>
+
+            <button type="submit" class="incident-btn">
+                Update Status
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- MITIGATION ACTIONS -->
+
+    <div class="incident-card">
+
+        <h3>Mitigation Actions</h3>
+
+        <form method="POST"
+              action="{{ url_for('add_mitigation', incident_id=incident.id) }}">
+
+            <label>Mitigation Action</label>
+
+            <input type="text"
+                   name="action"
+                   placeholder="e.g. Blocked suspicious IP"
+                   required>
+
+            <label>Remarks</label>
+
+            <textarea name="remarks"
+                      rows="3"
+                      placeholder="Enter additional details"></textarea>
+
+            <button type="submit" class="incident-btn">
+                Add Mitigation Action
+            </button>
+
+        </form>
+
+        <hr class="incident-divider">
+
+        <h4>Mitigation History</h4>
+
+        {% if mitigation_actions %}
+
+            {% for item in mitigation_actions %}
+
+                <div class="action-item">
+
+                    <p><strong>Action:</strong> {{ item.action }}</p>
+
+                    <p><strong>Remarks:</strong> {{ item.remarks or 'No remarks' }}</p>
+
+                    <small>{{ item.created_at }}</small>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="incident-description">
+                No mitigation actions recorded yet.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- RECOVERY ACTIONS -->
+
+    <div class="incident-card">
+
+        <h3>Recovery Actions</h3>
+
+        <form method="POST"
+              action="{{ url_for('add_recovery', incident_id=incident.id) }}">
+
+            <label>Recovery Action</label>
+
+            <input type="text"
+                   name="action"
+                   placeholder="e.g. Restored website backup"
+                   required>
+
+            <label>Remarks</label>
+
+            <textarea name="remarks"
+                      rows="3"
+                      placeholder="Enter recovery details"></textarea>
+
+            <button type="submit" class="incident-btn">
+                Add Recovery Action
+            </button>
+
+        </form>
+
+        <hr class="incident-divider">
+
+        <h4>Recovery History</h4>
+
+        {% if recovery_actions %}
+
+            {% for item in recovery_actions %}
+
+                <div class="action-item">
+
+                    <p><strong>Action:</strong> {{ item.action }}</p>
+
+                    <p><strong>Remarks:</strong> {{ item.remarks or 'No remarks' }}</p>
+
+                    <p><strong>Current Status:</strong> {{ item.status }}</p>
+
+                    <small>{{ item.created_at }}</small>
+
+                    <hr class="incident-divider">
+
+                    <form method="POST"
+                          action="{{ url_for('update_recovery',
+                          recovery_id=item.id,
+                          incident_id=incident.id) }}">
+
+                        <label>Update Recovery Status</label>
+
+                        <select name="status" required>
+
+                            <option value="Pending"
+                                {% if item.status == 'Pending' %}selected{% endif %}>
+                                Pending
+                            </option>
+
+                            <option value="In Progress"
+                                {% if item.status == 'In Progress' %}selected{% endif %}>
+                                In Progress
+                            </option>
+
+                            <option value="Completed"
+                                {% if item.status == 'Completed' %}selected{% endif %}>
+                                Completed
+                            </option>
+
+                        </select>
+
+                        <button type="submit" class="incident-btn">
+                            Update Recovery
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="incident-description">
+                No recovery actions recorded yet.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- BACK BUTTON -->
+
+    <a href="{{ url_for('incident_management') }}" class="back-btn">
+        ← Back to Incident Management
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Register | Digital Shield{% endblock %}
+
+{% block content %}
+
+<div class="auth-wrapper">
+
+    <div class="auth-card">
+
+        <div class="brand-icon">🛡️</div>
+
+        <h1>DIGITAL <span>SHIELD</span></h1>
+
+        <p class="subtitle">
+            Create your secure account
+        </p>
+
+        <h2>Get Started</h2>
+
+        <form method="POST" action="{{ url_for('register') }}">
+
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text"
+                       name="username"
+                       placeholder="Choose username"
+                       required>
+            </div>
+
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email"
+                       name="email"
+                       placeholder="Enter email"
+                       required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+
+                <div class="password-field">
+                    <input type="password"
+                           name="password"
+                           id="registerPassword"
+                           placeholder="Minimum 8 characters"
+                           minlength="8"
+                           required>
+
+                    <button type="button"
+                            class="toggle-password"
+                            data-target="registerPassword">
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Create Account →
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Already registered?
+            <a href="{{ url_for('login') }}">Login</a>
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

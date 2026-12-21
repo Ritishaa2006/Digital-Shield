@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}Incident Management | Digital Shield{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            🛡️ DIGITAL SHIELD
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-item">
+            ◈ Dashboard
+        </a>
+
+        <a href="{{ url_for('digital_signature') }}" class="nav-item">
+            ◈ Digital Signature
+        </a>
+
+        <a href="{{ url_for('file_integrity') }}" class="nav-item">
+            ◈ File Integrity
+        </a>
+
+        <a href="{{ url_for('password_analysis') }}" class="nav-item">
+            ◈ Password Analysis
+        </a>
+
+        <a href="{{ url_for('hash_analysis') }}" class="nav-item">
+            ◈ Hash Analysis
+        </a>
+
+        <a href="{{ url_for('security_monitoring') }}" class="nav-item">
+            ◈ Security Monitoring
+        </a>
+
+        <a href="{{ url_for('incident_management') }}"
+           class="nav-item active">
+            ◈ Incident Management
+        </a>
+
+        <a href="{{ url_for('reports') }}" class="nav-item">
+    ◈ Reports & Analytics
+</a>
+
+        {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin_panel') }}" class="nav-item">
+                ◈ Admin Panel
+            </a>
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" class="nav-item logout">
+            ↪ Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div>
+                <h2>Incident Management</h2>
+                <p>Identify, manage and resolve security incidents.</p>
+            </div>
+
+            <div class="user-info">
+
+                <div class="avatar">👤</div>
+
+                <div>
+                    <strong>{{ session.get('username') }}</strong>
+                    <small>{{ session.get('role')|capitalize }}</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE INTRODUCTION -->
+
+        <section class="welcome-section">
+
+            <h1>Incident Management Center</h1>
+
+            <p>
+                Manage reported security incidents, track mitigation
+                activities and monitor system recovery.
+            </p>
+
+        </section>
+
+
+        <!-- CREATE INCIDENT BUTTON -->
+
+        <section class="incident-action-section">
+
+            <div>
+                <h2>Security Incidents</h2>
+                <p>Monitor and manage all reported incidents.</p>
+            </div>
+
+            <a href="{{ url_for('create_incident') }}"
+               class="primary-btn">
+                + Create New Incident
+            </a>
+
+        </section>
+
+
+        <!-- INCIDENT STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <span>Total Incidents</span>
+                <h2>{{ total_incidents }}</h2>
+                <p>All reported incidents</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Open Incidents</span>
+                <h2>{{ open_incidents }}</h2>
+                <p>Awaiting investigation</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Investigating</span>
+                <h2>{{ investigating_incidents }}</h2>
+                <p>Currently being investigated</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Resolved</span>
+                <h2>{{ resolved_incidents }}</h2>
+                <p>Successfully resolved</p>
+            </div>
+
+        </section>
+
+
+        <!-- INCIDENT TABLE -->
+
+        <section class="overview-card">
+
+            <div class="incident-table-heading">
+
+                <div>
+                    <h2>Incident Records</h2>
+
+                    <p>
+                        A complete record of reported security incidents.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="security-table-wrapper">
+
+                <table class="security-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Incident Type</th>
+                            <th>Description</th>
+                            <th>Source IP</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Reported At</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for incident in incidents %}
+
+                        <tr>
+
+                            <td>
+                                #{{ incident['id'] }}
+                            </td>
+
+                            <td>
+                                {{ incident['event_type'].replace('Incident - ', '') }}
+                            </td>
+
+                            <td class="incident-description">
+                                {{ incident['description'] }}
+                            </td>
+
+                            <td>
+                                {{ incident['source_ip'] or 'N/A' }}
+                            </td>
+
+                            <td>
+
+                                <span class="severity-badge {{ incident['severity']|lower }}">
+                                    {{ incident['severity'] }}
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <span class="event-status-badge {{ incident['status']|lower }}">
+                                    {{ incident['status'] }}
+                                </span>
+
+                            </td>
+
+                            <td>
+                                {{ incident['created_at'] }}
+                            </td>
+
+                            <td>
+
+                                <a href="{{ url_for(
+                                    'incident_details',
+                                    incident_id=incident['id']
+                                ) }}"
+                                class="incident-view-btn">
+                                    View Details
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="8" class="empty-events">
+
+                                <div class="incident-empty-state">
+
+                                    <h3>🛡️ No Incidents Found</h3>
+
+                                    <p>
+                                        No security incidents have been
+                                        reported yet.
+                                    </p>
+
+                                    <a href="{{ url_for('create_incident') }}"
+                                       class="primary-btn">
+                                        Create First Incident
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- INCIDENT INFORMATION -->
+
+        <section class="overview-card">
+
+            <h2>Incident Management Workflow</h2>
+
+            <div class="incident-workflow">
+
+                <div class="workflow-step">
+                    <span>01</span>
+                    <h3>Detection</h3>
+                    <p>Identify and report a security incident.</p>
+                </div>
+
+                <div class="workflow-step">
+                    <span>02</span>
+                    <h3>Investigation</h3>
+                    <p>Analyze the incident and its potential impact.</p>
+                </div>
+
+                <div class="workflow-step">
+                    <span>03</span>
+                    <h3>Mitigation</h3>
+                    <p>Record actions taken to control the incident.</p>
+                </div>
+
+                <div class="workflow-step">
+                    <span>04</span>
+                    <h3>Recovery</h3>
+                    <p>Track recovery actions and completion status.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
